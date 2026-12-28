@@ -1,0 +1,54 @@
+{
+  "name": "tech-control",
+  "productName": "TECH CONTROL",
+  "version": "0.2.0",
+  "description": "Monitoramento, diagnóstico e manutenção do computador (uso pessoal, local).",
+  "author": {
+    "name": "Guilherme | GZN",
+    "url": "https://github.com/guiiisl"
+  },
+  "private": true,
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "local.techcontrol.app",
+    "productName": "TECH CONTROL",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "language": "1046",
+      "artifactName": "TECH-CONTROL-Instalador-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "TECH-CONTROL-Portatil-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

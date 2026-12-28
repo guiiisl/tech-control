@@ -1,0 +1,48 @@
+/* Cada tema define os mesmos papéis de cor. Os temas coloridos pintam o menu e mantêm o conteúdo claro. */
+:root {
+  color-scheme: light;
+  --bg: #f5f7f9; --surface: #ffffff; --ink: #17202b; --ink2: #566270; --line: #dde3e9; --grid: #e7e7e7;
+  --nav: #ffffff; --nav-ink: #2a3643; --nav-ink2: #62707f; --nav-on: #e6edfb; --nav-on-ink: #1c449f; --nav-line: #dde3e9;
+  --accent: #2456c8; --on-accent: #ffffff;
+  --good: #006c10; --warn: #8a5a00; --crit: #b3261e; --good-mark: #0aac23; --warn-mark: #fbb315; --crit-mark: #dc3c3d;
+  --s0: #257de0; --s1: #f47230; --s2: #00b894;
+}
+[data-theme="escuro"], [data-theme="noturno"] {
+  color-scheme: dark;
+  --bg: #121314; --surface: #1b1d1f; --ink: #efefef; --ink2: #a3a8ad; --line: #303438; --grid: #303030;
+  --nav: #17191a; --nav-ink: #d9dcdf; --nav-ink2: #959ba1; --nav-on: #2a3038; --nav-on-ink: #ffffff; --nav-line: #2b2e31;
+  --accent: #6aabf1; --on-accent: #0c1a2a;
+  --good: #53c556; --warn: #f6bd3d; --crit: #ff8d87;
+  --s0: #338ced; --s1: #e76624; --s2: #00a888;
+}
+/* Noturno: menos brilho e menos azul, para uso em ambiente escuro. */
+[data-theme="noturno"] {
+  --bg: #16120e; --surface: #1f1a15; --ink: #e2d6c6; --ink2: #a99b89; --line: #372f27; --grid: #372f27;
+  --nav: #1a1511; --nav-ink: #cfc2b1; --nav-ink2: #998b7a; --nav-on: #33291f; --nav-on-ink: #f2dfc4; --nav-line: #30281f;
+  --accent: #dba35c; --on-accent: #22170a;
+}
+[data-theme="azul"], [data-theme="verde"], [data-theme="roxo"], [data-theme="vermelho"], [data-theme="laranja"], [data-theme="ciano"],
+[data-theme="rosa"], [data-theme="cinza"], [data-theme="dourado"], [data-theme="petroleo"] {
+  --nav-ink: #ffffff; --nav-ink2: rgb(255 255 255 / .82); --nav-on: rgb(0 0 0 / .26); --nav-on-ink: #ffffff; --nav-line: rgb(255 255 255 / .2);
+}
+[data-theme="azul"] { --nav: #17458f; --accent: #1d5bbf; --bg: #f3f6fb; }
+[data-theme="verde"] { --nav: #14593b; --accent: #0f7448; --bg: #f3f8f5; }
+[data-theme="roxo"] { --nav: #4a2f8f; --accent: #6440bd; --bg: #f7f5fb; }
+[data-theme="vermelho"] { --nav: #8c1f2b; --accent: #b52a35; --bg: #fbf5f5; }
+[data-theme="laranja"] { --nav: #94400c; --accent: #b0480a; --bg: #fbf7f3; }
+[data-theme="ciano"] { --nav: #0b5f78; --accent: #087390; --bg: #f2f8fa; }
+[data-theme="rosa"] { --nav: #942a5c; --accent: #b0306c; --bg: #fbf5f8; }
+[data-theme="cinza"] { --nav: #414951; --accent: #4d5863; --bg: #f4f5f6; }
+[data-theme="dourado"] { --nav: #6b4e08; --accent: #835e00; --bg: #faf8f1; }
+[data-theme="petroleo"] { --nav: #0d4450; --accent: #0f5f6f; --bg: #f2f7f8; }
+
+/* Cor de destaque escolhida à parte do tema. */
+[data-accent="azul"] { --accent: #1d5bbf; } [data-accent="verde"] { --accent: #0f7448; } [data-accent="roxo"] { --accent: #6440bd; }
+[data-accent="vermelho"] { --accent: #b52a35; } [data-accent="laranja"] { --accent: #b0480a; } [data-accent="ciano"] { --accent: #087390; }
+[data-accent="rosa"] { --accent: #b0306c; } [data-accent="dourado"] { --accent: #835e00; } [data-accent="petroleo"] { --accent: #0f5f6f; }
+:is([data-theme="escuro"], [data-theme="noturno"]) {
+  &[data-accent="azul"] { --accent: #6aabf1; } &[data-accent="verde"] { --accent: #58c48c; } &[data-accent="roxo"] { --accent: #b3a0f5; }
+  &[data-accent="vermelho"] { --accent: #f58a8a; } &[data-accent="laranja"] { --accent: #f2955c; } &[data-accent="ciano"] { --accent: #4fc0dc; }
+  &[data-accent="rosa"] { --accent: #f08cb8; } &[data-accent="dourado"] { --accent: #dcb14a; } &[data-accent="petroleo"] { --accent: #56b3c4; }
+  &[data-accent]:not([data-accent="tema"]) { --on-accent: #101214; }
+}
