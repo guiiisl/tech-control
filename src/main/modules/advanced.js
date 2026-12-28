@@ -4,7 +4,7 @@ const { runPs, asArray } = require('../ps');
 const SCRIPTS = {
   services: String.raw`Out-Data @(Get-CimInstance Win32_Service | ForEach-Object { @{name=$_.Name;title=$_.DisplayName;state=$_.State;start=$_.StartMode;delayed=$_.DelayedAutoStart;account=$_.StartName;desc=$_.Description} })`,
   scheduled: String.raw`Out-Data @(Get-ScheduledTask | ForEach-Object { @{name=$_.TaskName;path=$_.TaskPath;state="$($_.State)";author=$_.Author;desc=$_.Description;run=(@($_.Actions | ForEach-Object { "$($_.Execute) $($_.Arguments)".Trim() }) -join '; ')} })`,
-  power: String.raw`$o=@(powercfg /list | ForEach-Object { if($_ -match '([0-9a-f]{8}-[0-9a-f-]{27})\s+\((.+)\)\s*(\*)?'){ @{id=$matches[1];name=$matches[2];active=[bool]$matches[3]} } }); $g=Try-Get { (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers').HwSchMode }; Out-Data @{plans=$o;hags=$g}`,
+  power: String.raw`$o=@(& "$env:SystemRoot\System32\powercfg.exe" /list | ForEach-Object { if($_ -match '([0-9a-f]{8}-[0-9a-f-]{27})\s+\((.+)\)\s*(\*)?'){ @{id=$matches[1];name=$matches[2];active=[bool]$matches[3]} } }); $g=Try-Get { (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers').HwSchMode }; Out-Data @{plans=$o;hags=$g}`,
 };
 
 async function getAdvanced(kind) {

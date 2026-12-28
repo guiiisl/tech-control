@@ -10,7 +10,7 @@ const path = require('node:path');
 const { openDatabase } = require('../src/main/db');
 const { runPs } = require('../src/main/ps');
 const { scanFolders } = require('../src/main/modules/storage');
-const { createChanges, describe, isEssential, stateOff, STATE_ON } = require('../src/main/modules/changes');
+const { checkTarget, createChanges, describe, isEssential, stateOff, STATE_ON } = require('../src/main/modules/changes');
 const R = require('../src/main/modules/removal');
 const repair = require('../src/main/modules/repair');
 
@@ -175,7 +175,18 @@ test('desinstalador: executa, busca resíduos, remove só o marcado e restaura o
   assert.ok(done.results.every((x) => x.ok), JSON.stringify(done));
   assert.ok(fs.existsSync(inst) && !fs.existsSync(data) && fs.existsSync(path.join(bin, name, 'config.ini')));
   assert.equal((await c.regGet(cfg)).exists, false);
-  await c.revert(db.backups().find((b) => b.kind === 'regkey').id);
+  // Backup adulterado é recusado; o original restaura.
+  const bk = db.backups().find((b) => b.kind === 'regkey');
+  const good = fs.readFileSync(bk.file_path);
+  fs.writeFileSync(bk.file_path, Buffer.concat([good, Buffer.from('\r\n', 'utf16le')]));
+  await assert.rejects(c.revert(bk.id), /foi modificado/);
+  const evil = Buffer.concat([good, Buffer.from(`\r\n[HKEY_CURRENT_USER\\${base}\\Invasor]\r\n`, 'utf16le')]);
+  fs.writeFileSync(bk.file_path, evil);
+  const id = db.addBackup('regkey', 'x', { ...bk.payload, hash: null }, bk.file_path);
+  await assert.rejects(c.revert(id), /chaves inesperadas/);
+  assert.equal((await c.regGet(cfg)).exists, false);
+  fs.writeFileSync(bk.file_path, good);
+  await c.revert(bk.id);
   assert.equal((await c.regGet(cfg)).value, 'azul');
   assert.equal(db.uninstalls()[0].status, 'resíduos removidos');
 });
@@ -189,6 +200,12 @@ test('programa ainda instalado ou com nome repetido não libera busca por nome',
   assert.equal(free.items.length, 1);
   assert.equal(dup.items.length, 0);
   assert.equal(dup.nameOk, false);
+});
+
+test('reversão em HKLM só alcança locais que o aplicativo altera', () => {
+  for (const sub of ['Software\\Editor', 'Software\\WOW6432Node\\Editor', 'Software\\Microsoft\\Windows\\CurrentVersion\\Run', 'Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run32']) checkTarget({ hive: 'HKLM', sub });
+  for (const sub of ['SYSTEM\\CurrentControlSet\\Services\\X', 'Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon', 'Software\\WOW6432Node\\Microsoft\\X', 'Software\\Policies\\X', 'Software\\WOW6432Node', 'Software', undefined]) assert.throws(() => checkTarget({ hive: 'HKLM', sub }), /não permitido/, String(sub));
+  assert.throws(() => checkTarget({ hive: 'HKCR', sub: 'x' }));
 });
 
 test('rede é salva antes das redefinições e o resultado não esconde falhas', async (t) => {

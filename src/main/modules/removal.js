@@ -306,7 +306,7 @@ function createRemoval({ db, changes, elevated, trash, scanFolders, tempGroups, 
           await changes.guarded('regvalue', x.path, { target, prev }, () => changes.regWrite(target, { exists: false }));
         } else {
           const file = await changes.exportKey(x.path, x.sub.split('\\').pop());
-          await changes.guarded('regkey', x.path, { hive: x.hive, sub: x.sub }, () => (x.hive === 'HKLM' ? elevated(DEL_KEY, { hive: x.hive, sub: x.sub }) : runPs(`${DEL_KEY}; Out-Data 1`, { args: { hive: x.hive, sub: x.sub } })), file);
+          await changes.guarded('regkey', x.path, { hive: x.hive, sub: x.sub, hash: changes.hashOf(file) }, () => (x.hive === 'HKLM' ? elevated(DEL_KEY, { hive: x.hive, sub: x.sub }) : runPs(`${DEL_KEY}; Out-Data 1`, { args: { hive: x.hive, sub: x.sub } })), file);
         }
         results.push({ path: x.path, ok: true, error: null });
       } catch (e) { results.push({ path: x.path, ok: false, error: e.message }); }

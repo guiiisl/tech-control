@@ -2,7 +2,7 @@
 
 **Veja como está o seu PC, entenda o que há de errado e resolva, sem enviar seus dados para lugar nenhum.**
 
-Aplicativo pessoal para Windows 10 e 11 (64 bits). Versão 0.2.0, criada por **Guilherme | GZN**.
+Aplicativo pessoal para Windows 10 e 11 (64 bits). Versão 0.2.1, criada por **Guilherme | GZN**.
 
 ![Visão geral com uso de processador, vídeo, memória e disco](docs/imagens/visao-geral.png)
 
@@ -109,7 +109,7 @@ Em `%APPDATA%\TECH CONTROL`: preferências e histórico em `tech-control.db`, e 
 
 ## Para desenvolver
 
-Você precisa do Node.js 22 ou mais novo. Na primeira vez, rode `npm install`.
+Você precisa do Node.js 22.12 ou mais novo. Na primeira vez, rode `npm install`.
 
 | Comando | O que faz |
 |---|---|

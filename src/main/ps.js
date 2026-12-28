@@ -7,9 +7,11 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 
 const POWERSHELL = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+// Só módulos do próprio Windows: um módulo plantado na pasta do usuário nunca é carregado, nem com administrador.
 const PRELUDE = String.raw`
 $ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'
 [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
+$env:PSModulePath="$env:SystemRoot\System32\WindowsPowerShell\v1.0\Modules"
 $A=if($env:TC_ARGS){ConvertFrom-Json $env:TC_ARGS}else{$null}
 function Try-Get([scriptblock]$b){ try { & $b } catch { $null } }
 function To-Iso($d){ if($d){ ([datetime]$d).ToUniversalTime().ToString('o') } else { $null } }
@@ -138,6 +140,7 @@ while($null -ne ($line=[Console]::In.ReadLine())){
 // Parâmetros vão em um arquivo cujo hash faz parte do comando: se alguém o alterar, nada é executado.
 async function runElevated(script, dir, { timeout = 45 * 60000, args = null, onText } = {}) {
   fs.mkdirSync(dir, { recursive: true });
+  if (fs.lstatSync(dir).isSymbolicLink()) throw Object.assign(new Error('A pasta de trabalho foi substituída por um atalho. Nada foi executado.'), { untouched: true });
   const base = path.join(dir, `elev-${crypto.randomUUID()}`);
   const [out, log, argFile] = [`${base}.json`, `${base}.log`, `${base}.args`];
   const q = (s) => `'${s.replace(/'/g, "''")}'`;

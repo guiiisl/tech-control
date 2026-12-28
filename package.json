@@ -1,7 +1,7 @@
 {
   "name": "tech-control",
   "productName": "TECH CONTROL",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Monitoramento, diagnóstico e manutenção do computador (uso pessoal, local).",
   "author": {
     "name": "Guilherme | GZN",
@@ -45,10 +45,28 @@
     },
     "portable": {
       "artifactName": "TECH-CONTROL-Portatil-${version}.${ext}"
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": false
     }
   },
   "devDependencies": {
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "overrides": {
+    "minimatch@^10.2.5": "^11.0.28",
+    "semver@~7.7.3": "^7.8.6",
+    "tar@^7.5.7": "^8.2.3",
+    "minimatch@^9.0.3": "^11.0.28",
+    "tar@^7.5.4": "^8.2.3"
   }
 }

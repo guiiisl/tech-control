@@ -22,7 +22,7 @@ function validShortcuts(v) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
   const used = new Set();
   for (const [action, combo] of Object.entries(v)) {
-    if (!(action in DEFAULT_SHORTCUTS) || typeof combo !== 'string') return false;
+    if (!Object.hasOwn(DEFAULT_SHORTCUTS, action) || typeof combo !== 'string') return false;
     if (combo === '') continue;
     if (!SHORTCUT.test(combo) || RESERVED.includes(combo) || used.has(combo)) return false;
     used.add(combo);

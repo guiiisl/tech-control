@@ -1,5 +1,6 @@
 'use strict';
 // Alterações reversíveis: cada uma guarda o valor anterior antes de escrever e pode ser revertida sozinha.
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { runPs, asArray } = require('../ps');
@@ -34,6 +35,26 @@ const SERVICE = String.raw`
 if($A.mode){ $null=& "$env:SystemRoot\System32\sc.exe" config $A.name start= $A.mode; if($LASTEXITCODE){ throw "O Windows recusou a mudança do tipo de inicialização (código $LASTEXITCODE)." } }
 if($A.state -eq 'Running'){ Start-Service -Name $A.name } elseif($A.state -eq 'Stopped'){ Stop-Service -Name $A.name }
 @{ok=$true}`;
+
+// O arquivo de backup fica em uma pasta do usuário. Antes de importar, confere o hash e se ele só toca a
+// chave esperada; importa uma cópia que outro programa não consegue trocar no meio do caminho.
+const IMPORT = String.raw`
+$raw=[IO.File]::ReadAllBytes($A.file)
+$hash=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($raw)).Replace('-','')
+if($A.hash -and $hash -ne $A.hash){ throw 'O arquivo de backup foi modificado. Nada foi restaurado.' }
+$heads=@([Text.Encoding]::Unicode.GetString($raw) -split "\r?\n" | Where-Object { $_.StartsWith('[') })
+$other=@($heads | Where-Object { -not ($_ -eq "[$($A.key)]" -or $_.StartsWith("[$($A.key)\",[StringComparison]::OrdinalIgnoreCase)) })
+if(-not $heads.Count -or $other.Count){ throw 'O arquivo de backup contém chaves inesperadas. Nada foi restaurado.' }
+$dir=if($A.admin){ "$env:SystemRoot\Temp" }else{ [IO.Path]::GetTempPath() }; $copy=Join-Path $dir "tc-$([guid]::NewGuid()).reg"
+$s=[IO.FileStream]::new($copy,[IO.FileMode]::CreateNew,[IO.FileAccess]::ReadWrite,[IO.FileShare]::Read)
+try { $s.Write($raw,0,$raw.Length); $s.Flush(); $s.Dispose(); $null=& $A.exe import $copy; if($LASTEXITCODE){ throw 'O Windows não conseguiu importar o backup.' } } finally { $s.Dispose(); [IO.File]::Delete($copy) }`;
+
+// Em HKLM, a reversão só alcança os locais que o aplicativo altera, mesmo que o banco seja adulterado.
+const HKLM_OK = /^Software\\(?:WOW6432Node\\)?(?:Microsoft\\Windows\\CurrentVersion\\(?:Run|App Paths\\[^\\]+|Explorer\\StartupApproved\\(?:Run|Run32|StartupFolder))|(?!(?:Microsoft|Classes|Policies|WOW6432Node|Clients|RegisteredApplications)(?:\\|$))[^\\].*)$/i;
+function checkTarget({ hive, sub }) {
+  if (hive === 'HKCU' && typeof sub === 'string') return;
+  if (hive !== 'HKLM' || !HKLM_OK.test(sub)) throw new Error('O registro desta alteração aponta para um local não permitido. Nada foi revertido.');
+}
 
 // Sem estes, o Windows perde início de sessão, segurança, rede básica ou gerenciamento.
 const ESSENTIAL = new Set(['rpcss', 'dcomlaunch', 'rpceptmapper', 'lsm', 'samss', 'power', 'plugplay', 'brokerinfrastructure', 'systemeventsbroker', 'timebrokersvc', 'coremessagingregistrar', 'gpsvc', 'profsvc', 'usermanager', 'schedule', 'eventlog', 'eventsystem', 'cryptsvc', 'bfe', 'mpssvc', 'windefend', 'wdnissvc', 'sense', 'securityhealthservice', 'wscsvc', 'winmgmt', 'nsi', 'dhcp', 'dnscache', 'nlasvc', 'netprofm', 'netman', 'lanmanworkstation', 'trustedinstaller', 'staterepository', 'appxsvc', 'deviceinstall', 'keyiso', 'vaultsvc', 'winlogon', 'themes', 'textinputmanagementservice', 'msiserver']);
@@ -140,21 +161,27 @@ function createChanges({ db, backupDir, elevated, listStartup, listPower, listTa
     if (!b) throw new Error('Backup não encontrado.');
     if (b.restored_at) throw new Error('Esta alteração já foi revertida.');
     const p = b.payload;
+    if (p.target || b.kind === 'regkey') checkTarget(p.target ?? p);
     if (b.kind === 'mouse' || b.kind === 'startup' || b.kind === 'regvalue') { await regWrite(p.target, p.prev); if (b.kind === 'mouse') await applyMouse(); }
     else if (b.kind === 'power') await runPs(POWER, { args: { id: p.prev.id } });
     else if (b.kind === 'task') await elevated(TASK, { path: p.path, name: p.name, enabled: p.prev });
-    else if (b.kind === 'service') await elevated(SERVICE, { name: p.name, ...p.prev });
+    else if (b.kind === 'service') {
+      if (isEssential(p.name) || ![null, 'auto', 'delayed-auto', 'demand', 'disabled'].includes(p.prev.mode) || ![null, 'Running', 'Stopped'].includes(p.prev.state)) throw new Error('O registro desta alteração não é válido. Nada foi revertido.');
+      await elevated(SERVICE, { name: p.name, mode: p.prev.mode, state: p.prev.state });
+    }
     else if (b.kind === 'regkey') {
       if (!fs.existsSync(b.file_path)) throw new Error('O arquivo de backup não existe mais.');
-      const script = '$null=& $A.exe import $A.file; if($LASTEXITCODE){ throw "O Windows não conseguiu importar o backup." }';
-      if (p.hive === 'HKLM') await elevated(script, { exe: REG_EXE, file: b.file_path });
-      else await runPs(`${script}; Out-Data 1`, { args: { exe: REG_EXE, file: b.file_path } });
+      const admin = p.hive === 'HKLM';
+      const args = { exe: REG_EXE, file: b.file_path, hash: p.hash ?? null, key: `${admin ? 'HKEY_LOCAL_MACHINE' : 'HKEY_CURRENT_USER'}\\${p.sub}`, admin };
+      if (admin) await elevated(IMPORT, args); else await runPs(`${IMPORT}; Out-Data 1`, { args });
     } else throw new Error('Este registro serve só para consulta e não pode ser revertido automaticamente.');
     db.markRestored(id);
     return { ok: true };
   }
 
-  return { mouse, startup, power, task, service, serviceInfo, revert, exportKey, regGet, regWrite, guarded };
+  const hashOf = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').toUpperCase();
+
+  return { hashOf, mouse, startup, power, task, service, serviceInfo, revert, exportKey, regGet, regWrite, guarded };
 }
 
 const KINDS = { mouse: 'Mouse', startup: 'Inicialização', power: 'Energia', task: 'Tarefa agendada', service: 'Serviço', regkey: 'Chave de Registro', regvalue: 'Valor de Registro', network: 'Configuração de rede' };
@@ -171,4 +198,4 @@ function describe(b) {
   return { id: b.id, ts: b.ts, kind: KINDS[b.kind] ?? b.kind, code: b.kind, target: b.target, name: p.target?.name ?? null, text, restoredAt: b.restored_at, revertible: b.kind !== 'network' };
 }
 
-module.exports = { createChanges, describe, isEssential, stateOff, STATE_ON };
+module.exports = { checkTarget, createChanges, describe, isEssential, stateOff, STATE_ON };
