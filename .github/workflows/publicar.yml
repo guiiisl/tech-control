@@ -1,0 +1,52 @@
+name: Testar e publicar
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm audit
+      - run: node --test test/core.test.js test/changes.test.js
+
+  # Ao enviar uma tag vX.Y.Z, gera os executáveis a partir do código público e cria a Release.
+  publicar:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: testar
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Conferir se a tag bate com a versão
+        run: if ("v$((Get-Content package.json -Raw | ConvertFrom-Json).version)" -ne $env:GITHUB_REF_NAME) { throw 'A tag não corresponde à versão do package.json.' }
+      - run: npm run dist
+      - name: Calcular SHA-256
+        working-directory: dist
+        run: Get-ChildItem *.exe | ForEach-Object { "$((Get-FileHash $_).Hash.ToLower())  $($_.Name)" } | Set-Content SHA256SUMS.txt
+      - name: Criar a Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME dist/TECH-CONTROL-Instalador.exe dist/TECH-CONTROL-Portatil.exe dist/SHA256SUMS.txt --repo $env:GITHUB_REPOSITORY --verify-tag --title "TECH CONTROL $env:GITHUB_REF_NAME" --notes-file docs/release.md

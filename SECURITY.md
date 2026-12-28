@@ -1,21 +1,18 @@
-# Security Policy
+# Política de segurança
 
-## Supported Versions
+## Versões com correções
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+| Versão | Recebe correções |
+|---|---|
+| A mais recente em [Releases](https://github.com/guiiisl/tech-control/releases/latest) | Sim |
+| Anteriores | Não, atualize para a mais recente |
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Como avisar sobre uma falha
 
-## Reporting a Vulnerability
+Não abra uma issue pública. Use o [aviso privado do GitHub](https://github.com/guiiisl/tech-control/security/advisories/new) e informe:
 
-Use this section to tell people how to report a vulnerability.
+- a versão do TECH CONTROL e do Windows;
+- os passos para reproduzir;
+- o que alguém conseguiria fazer com a falha.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+A conversa fica privada até a correção ser publicada.

@@ -216,7 +216,7 @@ function createRemoval({ db, changes, elevated, trash, scanFolders, tempGroups, 
     plan = [];
     let skipped = 0;
     let note = null;
-    const denied = groups.filter((g, i) => lists[i].denied);
+    const denied = groups.filter((_g, i) => lists[i].denied);
     const asAdmin = denied.filter((g) => g.admin);
     if (asAdmin.length) {
       try {

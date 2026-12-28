@@ -2,24 +2,32 @@
   "name": "tech-control",
   "productName": "TECH CONTROL",
   "version": "0.2.1",
-  "description": "Monitoramento, diagnóstico e manutenção do computador (uso pessoal, local).",
+  "description": "Monitoramento, diagnóstico e manutenção para Windows 10 e 11, de código aberto.",
   "author": {
     "name": "Guilherme | GZN",
     "url": "https://github.com/guiiisl"
   },
+  "license": "MIT",
+  "homepage": "https://github.com/guiiisl/tech-control#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guiiisl/tech-control.git"
+  },
+  "bugs": "https://github.com/guiiisl/tech-control/issues",
   "private": true,
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
     "test": "node --test test/*.test.js",
-    "dist": "electron-builder --win --x64"
+    "dist": "electron-builder --win --x64 --publish never"
   },
   "build": {
     "appId": "local.techcontrol.app",
     "productName": "TECH CONTROL",
     "files": [
       "src/**/*",
-      "package.json"
+      "package.json",
+      "LICENSE"
     ],
     "electronLanguages": [
       "pt-BR",
@@ -41,10 +49,10 @@
       "allowToChangeInstallationDirectory": true,
       "deleteAppDataOnUninstall": false,
       "language": "1046",
-      "artifactName": "TECH-CONTROL-Instalador-${version}.${ext}"
+      "artifactName": "TECH-CONTROL-Instalador.${ext}"
     },
     "portable": {
-      "artifactName": "TECH-CONTROL-Portatil-${version}.${ext}"
+      "artifactName": "TECH-CONTROL-Portatil.${ext}"
     },
     "electronFuses": {
       "runAsNode": false,

@@ -1,23 +1,25 @@
 # TECH CONTROL
 
-**Veja como está o seu PC, entenda o que há de errado e resolva, sem enviar seus dados para lugar nenhum.**
+**Aplicativo gratuito e de código aberto que mostra como está o seu PC com Windows, explica o que há de errado e ajuda a resolver.**
 
-Aplicativo pessoal para Windows 10 e 11 (64 bits). Versão 0.2.1, criada por **Guilherme | GZN**.
+Funciona no seu computador, sem conta e sem enviar seus dados. Para Windows 10 e 11 de 64 bits.
+
+### ⬇️ [Baixar o instalador](https://github.com/guiiisl/tech-control/releases/latest/download/TECH-CONTROL-Instalador.exe) ou a [versão portátil](https://github.com/guiiisl/tech-control/releases/latest/download/TECH-CONTROL-Portatil.exe)
 
 ![Visão geral com uso de processador, vídeo, memória e disco](docs/imagens/visao-geral.png)
 
-**Ir para:** [Começar](#começar) · [O que ele faz](#o-que-ele-faz) · [Segurança](#antes-de-mudar-ele-pergunta) · [Atalhos](#atalhos) · [Dúvidas](#dúvidas-rápidas) · [Desenvolver](#para-desenvolver) · [Autoria](#autoria)
+**Ir para:** [Começar](#começar) · [O que ele faz](#o-que-ele-faz) · [O que dá para desfazer](#antes-de-mudar-ele-pergunta) · [Atalhos](#atalhos) · [Dúvidas](#dúvidas-rápidas) · [Código](#código-aberto)
 
 ## Começar
 
-Baixe na página de [Releases](../../releases/latest):
+1. **Baixe** um dos arquivos acima. O instalador coloca o programa no menu Iniciar; o portátil abre direto, sem instalar.
+2. **Abra o arquivo.** Se o Windows mostrar "O Windows protegeu o computador", é porque o programa não tem assinatura digital paga. Clique em **Mais informações → Executar assim mesmo** se você baixou por esta página.
+3. **Olhe a Visão geral.** Ela lista o que merece atenção, com a explicação e o que fazer.
 
-| Você quer | Abra |
-|---|---|
-| Instalar no computador | **TECH-CONTROL-Instalador** |
-| Usar sem instalar | **TECH-CONTROL-Portatil** |
+Quer conferir o arquivo antes? Compare o SHA-256 dele com o `SHA256SUMS.txt` da [Release](https://github.com/guiiisl/tech-control/releases/latest).
 
-O arquivo não tem assinatura digital, então o Windows pode mostrar um aviso na primeira abertura.
+> [!IMPORTANT]
+> O projeto é novo. Ainda não foram testados em uso real: o instalador, o Windows 10, as funções que pedem administrador (como SFC, DISM e redefinições de rede) e a desinstalação de programas. Faça backup antes de usar essas funções.
 
 ## O que ele faz
 
@@ -99,38 +101,33 @@ Em `%APPDATA%\TECH CONTROL`: preferências e histórico em `tech-control.db`, e 
 </details>
 
 <details>
-<summary><b>O que ainda não foi testado?</b></summary>
+<summary><b>Encontrei um problema. E agora?</b></summary>
 
-- Funções com a autorização real de administrador, incluindo SFC, DISM e redefinições de rede.
-- Troca do plano de energia e efeito imediato dos ajustes de mouse.
-- Desinstalação de um programa real.
-- O instalador e o uso no Windows 10.
+Abra uma [issue](https://github.com/guiiisl/tech-control/issues) dizendo o que você fez, o que esperava e o que aconteceu. Para falhas de segurança, use o [aviso privado](SECURITY.md).
 </details>
 
-## Para desenvolver
+## Código aberto
 
-Você precisa do Node.js 22.12 ou mais novo. Na primeira vez, rode `npm install`.
+Você pode usar, estudar, modificar e distribuir o projeto pela [licença MIT](LICENSE). Para rodar a partir do código, instale o [Node.js](https://nodejs.org) 22.12 ou mais novo e o [Git](https://git-scm.com), e use uma pasta de caminho curto:
+
+```text
+git clone https://github.com/guiiisl/tech-control.git
+cd tech-control
+npm install
+npm start
+```
 
 | Comando | O que faz |
 |---|---|
-| `npm start` | Abre o aplicativo |
-| `npm test` | Roda os testes |
-| `npm run dist` | Gera os executáveis em `dist` |
-
-Use um caminho curto para o projeto: o gerador do instalador falha em caminhos muito longos.
+| `npm test` | Roda os testes. Eles usam chaves e pastas descartáveis |
+| `npm run dist` | Gera o instalador e o portátil em `dist` |
 
 ```text
-TECH CONTROL
-├─ dist/            executáveis gerados (fora do repositório)
-├─ docs/imagens/    imagens deste README
-├─ build/           ícone
-├─ src/
-│  ├─ main/         processo principal, banco e segurança
-│  │  └─ modules/   um arquivo por área (rede, discos, drivers...)
-│  ├─ preload/      lista do que a interface pode chamar
-│  └─ renderer/     interface
-│     └─ pages/     uma página por item do menu
-└─ test/            testes
+src/main/          processo principal, banco e segurança
+src/main/modules/  um arquivo por área (rede, discos, drivers...)
+src/preload/       lista do que a interface pode chamar
+src/renderer/      interface, com uma página por item do menu
+test/              testes
 ```
 
 <details>
@@ -143,8 +140,8 @@ node test/e2e.js <grupo> <porta> <pasta-de-saida>
 Grupos: `paginas`, `funcoes`, `alteracoes`, `testes`, `confirmacoes` e `temas`. A pasta de saída recebe as capturas de tela. O grupo `alteracoes` deixa um pequeno arquivo de teste na Lixeira.
 </details>
 
+Os testes rodam a cada envio. Os executáveis de cada Release são gerados pelo GitHub a partir deste código.
+
 ## Autoria
 
-Criado por **Guilherme | GZN**.
-
-GitHub: [@guiiisl](https://github.com/guiiisl)
+Criado por **Guilherme | GZN** · [@guiiisl](https://github.com/guiiisl)

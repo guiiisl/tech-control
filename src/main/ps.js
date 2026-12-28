@@ -164,8 +164,9 @@ catch { Out-Data @{started=$false;error=$_.Exception.Message} }`;
   try {
     const r = await runPs(outer, { args: { exe: POWERSHELL, args: baseArgs(inner).join(' ') }, timeout });
     if (!r?.started) throw Object.assign(new Error('A autorização de administrador foi negada. Nada foi executado.'), { untouched: true });
-    if (!fs.existsSync(out)) throw new Error('A operação terminou sem devolver resultado.');
-    const data = JSON.parse(fs.readFileSync(out, 'utf8'));
+    let raw;
+    try { raw = fs.readFileSync(out, 'utf8'); } catch { throw new Error('A operação terminou sem devolver resultado.'); }
+    const data = JSON.parse(raw);
     if (!data.ok) throw new Error(data.error);
     return onText ? { ...data.data, output: read() } : data.data;
   } finally {

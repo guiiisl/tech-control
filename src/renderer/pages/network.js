@@ -1,6 +1,6 @@
 import { h, panel, load, fmt, pageHead, btn, badge, dl, tool, icon, toast } from '../ui.js';
 import { LineChart } from '../charts.js';
-import { live, subscribe } from '../state.js';
+import { subscribe } from '../state.js';
 
 const adapter = (a) => h('div.item', null, h('div.row.between', null, h('h3', null, a.name), a.internet ? badge('ok', 'Com internet') : a.status === 'Up' ? badge('info', 'Conectado, sem confirmação de internet') : badge('info', 'Desconectado')),
   dl([['Modelo', a.model], ['Endereço IPv4', a.v4.join(', ') || 'Nenhum'], ['Endereço IPv6', a.v6.join(', ')], ['Gateway', a.gateway.join(', ') || 'Nenhum'], ['DNS', a.dns.join(', ') || 'Nenhum'], ['Obtenção do IP', a.dhcp ? 'Automática (DHCP)' : 'Manual'], ['Velocidade do link', a.status === 'Up' ? a.speed : null], ['Endereço MAC', a.mac], ['Rede', a.profile]]));
