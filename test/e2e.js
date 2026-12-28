@@ -33,7 +33,11 @@ async function launch() {
   const wait = new Map();
   ws.addEventListener('message', (m) => {
     const d = JSON.parse(m.data);
-    if (d.id) { wait.get(d.id)?.(d); wait.delete(d.id); }
+    if (wait.has(d.id)) {
+      const resolve = wait.get(d.id);
+      wait.delete(d.id);
+      if (typeof resolve === 'function') resolve(d);
+    }
     if (d.method === 'Runtime.exceptionThrown') problems.push(`exceção: ${d.params.exceptionDetails.exception?.description ?? d.params.exceptionDetails.text}`);
     if (d.method === 'Log.entryAdded' && d.params.entry.level === 'error') problems.push(`console: ${d.params.entry.text}`);
   });
@@ -46,7 +50,19 @@ async function launch() {
   const VK = { Escape: 27, F1: 112, ',': 188 };
   const key = async (k, mod = 0, code) => { const p = { key: k, code: code ?? (/\d/.test(k) && k.length === 1 ? `Digit${k}` : undefined), modifiers: mod, windowsVirtualKeyCode: VK[k] ?? k.toUpperCase().charCodeAt(0) }; await cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...p }); await cdp('Input.dispatchKeyEvent', { type: 'keyUp', ...p }); await sleep(250); };
   const shot = async (name, full = true) => { const r = await cdp('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(outDir, `${name}.png`), Buffer.from(r.result.data, 'base64')); return full; };
-  const click = (text, scope = 'document') => js(`(()=>{const b=[...(document.querySelector('dialog[open]')??${scope}).querySelectorAll('button')].find(x=>x.textContent.trim()===${JSON.stringify(text)}); if(!b) return false; b.click(); return true})()`);
+  // O texto vai como argumento, nunca dentro do código executado.
+  const CLICK = `function (text) {
+    const b = [...(document.querySelector('dialog[open]') ?? document).querySelectorAll('button')].find((x) => x.textContent.trim() === text);
+    if (!b) return false;
+    b.click();
+    return true;
+  }`;
+  const click = async (text) => {
+    const page = await cdp('Runtime.evaluate', { expression: 'globalThis' });
+    const r = await cdp('Runtime.callFunctionOn', { objectId: page.result.result.objectId, functionDeclaration: CLICK, arguments: [{ value: text }], returnByValue: true });
+    if (r.error || r.result.exceptionDetails) throw new Error(r.error?.message ?? r.result.exceptionDetails.exception?.description);
+    return r.result.result.value;
+  };
   const h1 = () => js(`document.querySelector('h1')?.textContent`);
   await until(`document.querySelector('h1')`, 'primeira tela');
   return { child, js, until, key, shot, click, h1, cdp, ws };
